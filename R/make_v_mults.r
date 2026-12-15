@@ -35,9 +35,20 @@ make_v_mults <- function(impbridge, costf, mults, type, sector, ticsin, ecpi,
     #' level multipliers. "mults" gives industry category specific multipliers.
     #' "diremp" outputs direct employment. "dirinc" outputs direct income. 
     #' "propinc" outputs proprietary income. "indiremp" outputs indirect
-    #' employment. "indirinc" outputs indirect income.
-    #' @return vesoutcoef is a 1x1 multiplier.
+    #' employment. "indirinc" outputs indirect income. "typeone" outputs
+    #' direct plus indirect impacts for the selected type after fish-ticket
+    #' weighting. Any other value raises an error.
+    #' @return A numeric vector. The default and "typeone" outputs contain
+    #'      fish-ticket-weighted values; other output selectors return the
+    #'      requested component or multiplier.
     #' @export
+
+if (!is.null(output) && !(is.character(output) && length(output) == 1 &&
+    output %in% c("mults", "diremp", "dirinc", "propinc", "indiremp",
+    "indirinc", "typeone"))) {
+  stop('output must be NULL, "mults", "diremp", "dirinc", "propinc", ',
+    '"indiremp", "indirinc", or "typeone".', call. = FALSE)
+}
 
 # A. IMPLAN Bridge
 impbridge$ID <- seq_len(nrow(impbridge))
@@ -102,6 +113,8 @@ if (type == "Output") {
 # prop income + taxes + direct output
 sumdirect <- inteff + empcomp + propinc + looktaxes + impact
 
+typeone <- inteff + impact
+
 } else if (type == "Income") {
 
 # J. Calculate income impacts by adding together expenditures + employee wages +
@@ -128,6 +141,8 @@ indirinc <- inteff + empcomp + propinc + looktaxes
 
 sumdirect <- inteff + empcomp + propinc + looktaxes + dirinc
 
+typeone <- dirinc + inteff
+
 } else if (type == "Employment") {
 
 # K. Calculate income impacts by adding together expenditures + employee wages +
@@ -140,11 +155,16 @@ diremp[is.infinite(diremp)] <- NaN
 sumdirect <- inteff + empcomp + propinc + looktaxes + diremp
 
 indiremp <- inteff + empcomp + propinc + looktaxes
+typeone <- diremp + inteff
 # if some vessels don't have an output per employee, how do you handle that?
 }
 
 # L. Cancelling out the initial impact to get per dollar
-mults <- sumdirect/impact
+if (identical(output, "typeone")) {
+  mults <- typeone/impact
+} else {
+  mults <- sumdirect/impact
+}
 
 # M. Get fleet-level multipliers based on fish tickets
 ticsprop <- ticsin[-1]/replicate(nrow(ticsin[-1]), rowSums(ticsin[-1]))

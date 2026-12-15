@@ -1,5 +1,5 @@
 make_p_mults <- function(impbridge, costf, mults, type, sector, ticsin, ecpi,
-    taxes, prodflow, markups, fskey) {
+    taxes, prodflow, markups, fskey, output = NULL) {
     #' Create IOPAC processor multipliers
     #'
     #' A high-level wrapper function create impact multipliers
@@ -35,13 +35,22 @@ make_p_mults <- function(impbridge, costf, mults, type, sector, ticsin, ecpi,
     #'      first column Region denotes the study area regions matching mults
     #'      and ticsin. The other two columns denote total supply and processor
     #'      demand for each region.
-    #' @param marksups Processor markups from NWFSC data. This is a data frame
+    #' @param markups Processor markups from NWFSC data. This is a data frame
     #'      with the first column Markups corresponding to commodity types from
     #'      ticsin. Then the column Value denotes processor markups.
     #' @param fskey A data frame denoting the relationship between species
     #'      (Markups), commodity types (Sector), and various gear types.
-    #' @return procoutcoef is a 1x1 multiplier.
+    #' @param output Optional output selector, either NULL (default) or
+    #'      "typeone", which uses the direct-plus-indirect impacts before
+    #'      processor weighting. Other values raise an error.
+    #' @return A numeric vector of processor multipliers, including four gear
+    #'      averages. With "typeone", direct plus indirect impacts are used
+    #'      before the usual processor weighting.
     #' @export
+
+if (!is.null(output) && !identical(output, "typeone")) {
+  stop('output must be NULL or "typeone".', call. = FALSE)
+}
 
 # A. IMPLAN Bridge
 impbridge$ID <- seq_len(nrow(impbridge))
@@ -101,26 +110,34 @@ if (type == "Output") {
 # prop income + taxes + direct output
 sumdirect <- inteff + empcomp + propinc + looktaxes + impact
 
+typeone <- inteff + impact
+
 } else if (type == "Income") {
 # L. Calculate income impacts by adding together expenditures + employee wages +
 # prop income + taxes + direct income
 # note ecpi gives you the region-specific multiplier for income
-sumdirect <- inteff + empcomp + propinc + looktaxes +
-    (sum(costf$ShareC[costf$Type %in%
-    c("Employee and Worker Payroll", "Proprietary Income")])*impact)
+dirinc <- sum(costf$ShareC[costf$Type %in%
+    c("Employee and Worker Payroll", "Proprietary Income")])*impact
+sumdirect <- inteff + empcomp + propinc + looktaxes + dirinc
+typeone <- dirinc + inteff
 
 } else if (type == "Employment") {
 # M. Calculate income impacts by adding together expenditures + employee wages +
 # prop income + taxes + direct employment
 # note ecpi gives you the region-specific multiplier for employment
+diremp <- impact/costf$Value[costf$Type %in% c("Output per Employee")]
 sumdirect <- inteff + empcomp + propinc + looktaxes +
-    (impact/costf$Value[costf$Type %in%
-    c("Output per Employee")])
+    diremp
+typeone <- diremp + inteff
 
 }
 
 # N. Cancelling out the initial impact to get per dollar
-mults <- sumdirect/impact
+if (identical(output, "typeone")) {
+  mults <- typeone/impact
+} else {
+  mults <- sumdirect/impact
+}
 
 # O. Use different processor demand for different regions
 # how much seafood goes directly to processors

@@ -7,7 +7,7 @@ iopac_wrap <- function(impbridgein = impbridgelist,
   prodflowin = prodflow,
   markupsin = markups_list$y2023,
   fskeyin = fskey,
-  comnamesin = comnames, ...) {
+  comnamesin = comnames, ..., output = NULL) {
   #' Create all IOPAC multipliers
   #'
   #' A high-level wrapper function to create impact multipliers
@@ -48,10 +48,19 @@ iopac_wrap <- function(impbridgein = impbridgelist,
   #'      (Markups), commodity types (Sector), and various gear types.
   #' @param comnamesin A data frame denoting the relationship between
   #'      commodity types and corresponding commodity type codes, if used.
+  #' @param ... Additional arguments passed to make_v_mults.
+  #' @param output Either NULL for the default multipliers or "typeone" for
+  #'      direct plus indirect impacts from both functions after weighting.
+  #'      Other selectors must be used directly with make_v_mults.
   #' @return A (n*m) by 12 data frame, where the first three columns
   #'      correspond to the geographic region, sector, and name of sector for
   #'      a multiplier, where there are *n* regions and *m* sectors.
   #' @export
+
+if (!is.null(output) && !identical(output, "typeone")) {
+  stop('output must be NULL or "typeone"; use make_v_mults directly for other selectors.',
+    call. = FALSE)
+}
 
 results <- lapply(names(ticsin), function(i) {
 
@@ -63,7 +72,8 @@ results <- lapply(names(ticsin), function(i) {
       sector = i,
       ticsin = ticsin[[i]],
       ecpi = ecpiin,
-      taxes = taxesin, ...)
+      taxes = taxesin,
+      output = output, ...)
   })
   names(Vessel) <- paste0("Vessel_", c("output", "income", "employment"))
 
@@ -78,7 +88,8 @@ results <- lapply(names(ticsin), function(i) {
       taxes = taxesin,
       prodflow = prodflowin,
       markups = markupsin,
-      fskey = fskeyin)
+      fskey = fskeyin,
+      output = output)
   })
   names(Processor) <- paste0("Processor_", c("output", "income", "employment"))
 

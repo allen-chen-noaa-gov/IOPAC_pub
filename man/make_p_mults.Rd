@@ -13,10 +13,10 @@ make_p_mults(
   ticsin,
   ecpi,
   taxes,
-  procrec,
   prodflow,
   markups,
-  fskey
+  fskey,
+  output = NULL
 )
 }
 \arguments{
@@ -55,9 +55,6 @@ is a data frame with rows for output, income, and employment, and
 columns for each region. Only data for states (WA, OR, and CA) and
 the west coast are included.}
 
-\item{procrec}{A data frame with weights for commodity flows data from
-IMPLAN (impbridge), if used.}
-
 \item{prodflow}{A three column data frame denoting product flow. The
 first column Region denotes the study area regions matching mults
 and ticsin. The other two columns denote total supply and processor
@@ -66,12 +63,18 @@ demand for each region.}
 \item{fskey}{A data frame denoting the relationship between species
 (Markups), commodity types (Sector), and various gear types.}
 
-\item{marksups}{Processor markups from NWFSC data. This is a data frame
+\item{markups}{Processor markups from NWFSC data. This is a data frame
 with the first column Markups corresponding to commodity types from
 ticsin. Then the column Value denotes processor markups.}
+
+\item{output}{Optional output selector, either NULL (default) or
+"typeone", which uses the direct-plus-indirect impacts before
+processor weighting. Other values raise an error.}
 }
 \value{
-procoutcoef is a 1x1 multiplier.
+A numeric vector of processor multipliers, including four gear
+averages. With "typeone", direct plus indirect impacts are used
+before the usual processor weighting.
 }
 \description{
 A high-level wrapper function create impact multipliers

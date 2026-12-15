@@ -15,7 +15,9 @@ iopac_wrap(
   markupsin = markups_2020,
   fskeyin = fskey,
   comnamesin = comnames,
-  procrecin = procrec
+  procrecin = procrec,
+  ...,
+  output = NULL
 )
 }
 \arguments{
@@ -67,6 +69,12 @@ IMPLAN (impbridgein), if used.}
 \item{marksupsin}{Processor markups from NWFSC data. This is a data frame
 with the first column Markups corresponding to commodity types from
 ticsin. Then the column Value denotes processor markups.}
+
+\item{...}{Additional arguments passed to \code{make_v_mults}.}
+
+\item{output}{Either NULL for the default multipliers or "typeone" for
+direct plus indirect impacts from both functions after weighting.
+Other selectors must be used directly with make_v_mults.}
 }
 \value{
 A (n*m) by 12 data frame, where the first three columns

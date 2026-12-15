@@ -56,10 +56,14 @@ the west coast are included.}
 level multipliers. "mults" gives industry category specific multipliers.
 "diremp" outputs direct employment. "dirinc" outputs direct income.
 "propinc" outputs proprietary income. "indiremp" outputs indirect
-employment. "indirinc" outputs indirect income.}
+employment. "indirinc" outputs indirect income. "typeone" outputs
+direct plus indirect impacts for the selected type after fish-ticket
+weighting. Any other value raises an error.}
 }
 \value{
-vesoutcoef is a 1x1 multiplier.
+A numeric vector. The default and "typeone" outputs contain
+fish-ticket-weighted values; other output selectors return the
+requested component or multiplier.
 }
 \description{
 A function that creates impact multipliers for vessels
